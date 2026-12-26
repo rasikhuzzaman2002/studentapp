@@ -1,36 +1,62 @@
-# stud-reg-war
-A Simple Java based Web App with a registration page and the result page. It is developed using Spring Boot. It should be built using Maven. It is a simple Web App to demonstrate the use of Maven Build Tool.  It packages a .war artifact.
+# 🛡️ Highly Available 3-Tier Web Application with Automated Scaling & Secure Networking on AWS
 
-# For Amazon Linux 2023
-- Launch instance using Amazon Linux 2023 AMI
-- Install Java 17, Maven and Git
-  ```
-  sudo yum update -y
-  sudo yum install java-17-amazon-corretto-devel -y
-  sudo yum install maven -y
-  sudo yum install git -y
-  sudo yum install tomcat10 -y
-  ```
-- Clone the repo `git clone https://github.com/devopstraining611-282/stud-reg-war.git`
-- Go to the repo directory `cd stud-reg-war`
-- Build the project `mvn clean package`
-- It will build and create the package war file named "**stud-reg-war-0.0.1-SNAPSHOT.war**"
-- Deploy the war package in the Tomcat Server's deployment directory "**webapps**" using the command "**cp target/stud-reg-war-0.0.1-SNAPSHOT.war /var/lib/tomcat10/webapps**"
-- Access in the browser using the url "**http://<EC2_Public_IP_or_DNS>:8080/stud-reg-war-0.0.1-SNAPSHOT**"
+## 📌 Project Overview
+This project demonstrates the architecture and deployment of a **production-grade, fault-tolerant 3-Tier Web Application (Apache, PHP, MySQL)** on **Amazon Web Services (AWS)**. Designed across **two Availability Zones (`us-east-1a` and `us-east-1b`)**, it enforces strict network isolation using public and private subnets, automated horizontal scaling with **Auto Scaling Groups (ASG)**, high database availability via **Multi-AZ Amazon RDS**, and encrypted user traffic using **Route 53 + AWS ACM**.
 
-# For Ubuntu Server 24.04 LTS
-- Launch instance using Ubuntu Server 24.04 LTS
-- Install Java 17, Maven and Git
-  ```
-  sudo apt-get update
-  sudo apt-get install openjdk-17-jdk -y
-  sudo apt-get install maven -y
-  sudo apt-get install git -y
-  sudo apt-get install tomcat10 -y
-  ```
-- Clone the repo `git clone https://github.com/devopstraining611-282/stud-reg-war.git`
-- Go to the repo directory `cd stud-reg-war`
-- Build the project `mvn clean package`
-- It will build and create the package war file named "**stud-reg-war-0.0.1-SNAPSHOT.war**"
-- Deploy the war package in the Tomcat Server's deployment directory "**webapps**" using the command "**cp target/stud-reg-war-0.0.1-SNAPSHOT.war /var/lib/tomcat10/webapps**"
-- Access in the browser using the url "**http://<EC2_Public_IP_or_DNS>:8080/stud-reg-war-0.0.1-SNAPSHOT**"
+---
+
+## 🏗️ 3-Tier Network & Traffic Architecture
+```text
+End Users (HTTPS / Port 443)
+       │
+       ▼
+Amazon Route 53 Hosted Zone (Alias DNS) + AWS ACM (SSL/TLS Certificate)
+       │
+       ▼
+Application Load Balancer (ALB) [Public Subnets: us-east-1a, us-east-1b | ALB-SG]
+       │
+       ▼ (Target Group Health Checks)
+EC2 Auto Scaling Group (Ubuntu 22.04 | Apache + PHP | App-SG)
+  ├── Automated Code Deployment via Git/GitHub
+  ├── CPU-Based Scaling Policies + Amazon SNS Email Alerts
+  └── Outbound Internet via NAT Gateways (for OS/Package Updates)
+       │
+       ▼ (Port 3306 Restricted Strictly to App-SG)
+Multi-AZ Amazon RDS MySQL [Isolated DB Private Subnets: us-east-1a, us-east-1b | DB-SG]
+  └── Automated Backups & Synchronous Standby Failover
+```
+
+---
+
+## 🛠️ Tech Stack & Tools
+* **Cloud & Networking:** AWS VPC, Subnets (Public, App Private, DB Private), Route Tables, Internet Gateway, NAT Gateways, Application Load Balancer (ALB), Route 53, AWS Certificate Manager (ACM)
+* **Compute & Scaling:** AWS EC2 (Launch Templates), Auto Scaling Groups (ASG), Amazon SNS, AWS IAM
+* **Database:** Amazon RDS for MySQL (Multi-AZ Deployment)
+* **Application & SCM:** Ubuntu 22.04 LTS, Apache Web Server, PHP, MySQL, Git, GitHub
+
+---
+
+## ✨ Key Implementation Highlights
+1. **Multi-AZ 3-Tier VPC Architecture:** Architected a custom VPC spanning two Availability Zones (`us-east-1a` and `us-east-1b`) segmented into **6 subnets** (2 Public, 2 Private App, 2 Private DB) with dedicated route tables and NAT Gateways to completely isolate application servers and databases from direct internet access.
+2. **Automated Horizontal Scaling & Code Pull:** Configured EC2 Launch Templates and CPU-based Auto Scaling Groups paired with Amazon SNS notifications and an Application Load Balancer (ALB) for continuous health checks, pulling versioned PHP/Apache application code directly from GitHub via Git.
+3. **Multi-AZ Database & Layered Security:** Deployed a **Multi-AZ Amazon RDS MySQL** instance in an isolated private subnet group for automated backups and zero-downtime failover, hardening Security Group rules so port `3306` accepts inbound traffic strictly from the application tier (`App-SG`).
+4. **Encrypted Custom Domain Routing:** Configured Route 53 Hosted Zones, ACM DNS validation records, and ALB HTTPS (Port 443) listeners (with HTTP-to-HTTPS redirection) for secure, encrypted end-user traffic.
+
+---
+
+## 📂 Repository Structure
+```text
+├── app/                    # PHP & Apache web application source code
+├── scripts/
+│   └── bootstrap.sh        # EC2 Launch Template User Data script (Apache, PHP, Git clone)
+├── architecture/
+│   └── vpc-3tier-diagram.png # Network & subnet topology diagram
+└── README.md               # Project documentation
+```
+
+---
+
+## 👤 Author
+**Rasikhuz Zaman**  
+* **LinkedIn:** https://linkedin.com  
+* **GitHub:** https://github.com
